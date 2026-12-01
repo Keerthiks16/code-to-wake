@@ -2,12 +2,12 @@
 // CODE TO WAKE — GlassCard Component
 // ============================================================
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Colors, BorderRadius, Spacing, Shadows } from '../theme';
 
 interface GlassCardProps {
   children: React.ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   variant?: 'default' | 'elevated' | 'accent' | 'danger';
   onPress?: () => void;
 }

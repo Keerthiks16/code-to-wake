@@ -35,6 +35,8 @@ export interface Alarm {
   maxSnoozes: number;
   vibrationEnabled: boolean;
   gradualVolume: boolean; // fade-in
+  dsaTopic?: string; // LeetCode topic slug, e.g. 'two-pointers'
+  timeLimitMinutes?: number; // Time limit to solve, e.g. 20 minutes
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
 }
@@ -87,11 +89,16 @@ export interface DSAQuestion {
   category: string;
   title: string;
   description: string;
-  constraints: string[];
-  examples: { input: string; output: string; explanation?: string }[];
-  starterCode: Record<ProgrammingLanguage, string>;
-  testCases: TestCase[];
+  constraints?: string[];
+  examples?: { input: string; output: string; explanation?: string }[];
+  starterCode?: Record<ProgrammingLanguage, string>;
+  testCases?: TestCase[];
   tags: string[];
+  frontendQuestionId?: string;
+  titleSlug?: string;
+  leetcodeUrl?: string;
+  topic?: string;
+  timeLimitMinutes?: number;
 }
 
 export interface DebuggingQuestion {
@@ -180,13 +187,40 @@ export interface CategoryStat {
   averageTime: number; // seconds
 }
 
+// --------------- Focus Shield / App Blocker ---------------
+
+export interface BlockedApp {
+  id: string;
+  packageName: string;
+  appName: string;
+  icon: string;
+  isEnabled: boolean;
+  dailyLimitMinutes: number; // e.g. 30 minutes
+  cooldownHours: number; // e.g. 4 hours
+  earnedTimeMinutes: number; // e.g. 20 minutes unlocked per LeetCode solve
+  currentUsageMinutes: number; // calculated today
+  dsaTopic: string; // e.g. 'two-pointers'
+  dsaDifficulty: Difficulty; // e.g. 'medium'
+  lastLockedAt?: string; // ISO date
+  lockUntil?: string; // ISO date when cooldown ends
+  tempUnlockUntil?: string; // ISO date when temporary earned pass expires
+}
+
 // --------------- Navigation ---------------
 
 export type RootStackParamList = {
   Home: undefined;
   AddAlarm: { alarmId?: string };
   AlarmRinging: { alarmId: string };
-  Challenge: { alarmId: string; challengeType: ChallengeType; difficulty: Difficulty };
+  Challenge: {
+    alarmId: string;
+    challengeType: ChallengeType;
+    difficulty: Difficulty;
+    dsaTopic?: string;
+    timeLimitMinutes?: number;
+  };
   Stats: undefined;
   Settings: undefined;
+  FocusShield: undefined;
+  AppLockChallenge: { appId: string };
 };

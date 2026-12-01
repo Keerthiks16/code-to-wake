@@ -34,6 +34,7 @@ import {
   ChallengeTypeIcons,
   DifficultyLabels,
 } from '../theme';
+import { DSA_TOPICS, TIME_LIMIT_OPTIONS } from '../services/leetcodeService';
 
 const ALL_DAYS: DayOfWeek[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -41,7 +42,7 @@ const CHALLENGE_TYPES: { key: ChallengeType; label: string; icon: string; desc: 
   { key: 'mcq', label: 'MCQ', icon: '📝', desc: 'Answer multiple choice questions' },
   { key: 'output_prediction', label: 'Output', icon: '🔍', desc: 'Predict what the code prints' },
   { key: 'code_puzzle', label: 'Puzzle', icon: '🧩', desc: 'Complete the missing code' },
-  { key: 'dsa', label: 'DSA', icon: '🧮', desc: 'Solve a coding problem' },
+  { key: 'dsa', label: 'LeetCode', icon: '⚡', desc: 'Solve a LeetCode problem' },
   { key: 'debugging', label: 'Debug', icon: '🐛', desc: 'Find and fix the bug' },
   { key: 'system_design', label: 'Design', icon: '🏗️', desc: 'Describe system architecture' },
 ];
@@ -340,6 +341,82 @@ export function AddAlarmScreen({ route, navigation }: any) {
               })}
             </View>
           </GlassCard>
+
+          {/* ===== LEETCODE / DSA TOPIC & TIMER (if DSA selected) ===== */}
+          {alarm.challengeType === 'dsa' && (
+            <GlassCard>
+              <Text style={styles.sectionTitle}>🎯 LeetCode Learning Topic</Text>
+              <Text style={styles.sectionSubtitle}>
+                Select the topic you are currently learning
+              </Text>
+
+              <View style={styles.topicGrid}>
+                {DSA_TOPICS.map((topic) => {
+                  const isSelected = (alarm.dsaTopic || 'two-pointers') === topic.slug;
+                  return (
+                    <TouchableOpacity
+                      key={topic.slug}
+                      onPress={() =>
+                        setAlarm((prev) => ({ ...prev, dsaTopic: topic.slug }))
+                      }
+                      style={[
+                        styles.topicChip,
+                        isSelected && styles.topicChipSelected,
+                      ]}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={styles.topicIcon}>{topic.icon}</Text>
+                      <Text
+                        style={[
+                          styles.topicName,
+                          isSelected && styles.topicNameSelected,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {topic.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={styles.timerLimitSection}>
+                <Text style={styles.subSectionTitle}>⏱️ Wake-Up Solve Time Limit</Text>
+                <View style={styles.timeLimitRow}>
+                  {TIME_LIMIT_OPTIONS.map((mins) => {
+                    const isSelected = (alarm.timeLimitMinutes || 20) === mins;
+                    return (
+                      <TouchableOpacity
+                        key={mins}
+                        onPress={() =>
+                          setAlarm((prev) => ({ ...prev, timeLimitMinutes: mins }))
+                        }
+                        style={[
+                          styles.timeLimitChip,
+                          isSelected && styles.timeLimitChipSelected,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.timeLimitText,
+                            isSelected && styles.timeLimitTextSelected,
+                          ]}
+                        >
+                          {mins}m
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.dsaNoticeBox}>
+                <Text style={styles.dsaNoticeText}>
+                  💡 When the alarm rings, you will receive a problem from this topic. Solve and submit on LeetCode, then paste the solution code to turn off the alarm!
+                </Text>
+              </View>
+            </GlassCard>
+          )}
 
           {/* ===== PREFERRED LANGUAGE ===== */}
           <GlassCard>
@@ -738,5 +815,93 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     fontFamily: FontFamily.bold,
     color: Colors.accent,
+  },
+
+  // LeetCode DSA Topics
+  topicGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  topicChip: {
+    width: '48%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.sm + 2,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.bgInput,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  topicChipSelected: {
+    backgroundColor: `${Colors.primary}20`,
+    borderColor: Colors.primary,
+  },
+  topicIcon: {
+    fontSize: 16,
+    marginRight: Spacing.xs,
+  },
+  topicName: {
+    fontSize: FontSize.xs,
+    fontFamily: FontFamily.medium,
+    color: Colors.textSecondary,
+    flexShrink: 1,
+  },
+  topicNameSelected: {
+    color: Colors.primary,
+    fontFamily: FontFamily.bold,
+  },
+  timerLimitSection: {
+    marginTop: Spacing.lg,
+  },
+  subSectionTitle: {
+    fontSize: FontSize.xs,
+    fontFamily: FontFamily.bold,
+    color: Colors.textSecondary,
+    letterSpacing: 1,
+    marginBottom: Spacing.xs,
+  },
+  timeLimitRow: {
+    flexDirection: 'row',
+    gap: Spacing.xs,
+  },
+  timeLimitChip: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.bgInput,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  timeLimitChipSelected: {
+    backgroundColor: `${Colors.accent}20`,
+    borderColor: Colors.accent,
+  },
+  timeLimitText: {
+    fontSize: FontSize.xs,
+    fontFamily: FontFamily.semiBold,
+    color: Colors.textSecondary,
+  },
+  timeLimitTextSelected: {
+    color: Colors.accent,
+    fontFamily: FontFamily.bold,
+  },
+  dsaNoticeBox: {
+    marginTop: Spacing.md,
+    padding: Spacing.sm + 2,
+    backgroundColor: 'rgba(255, 161, 22, 0.08)',
+    borderRadius: BorderRadius.md,
+    borderLeftWidth: 3,
+    borderLeftColor: '#FFA116',
+  },
+  dsaNoticeText: {
+    fontSize: FontSize.xs,
+    fontFamily: FontFamily.regular,
+    color: Colors.textSecondary,
+    lineHeight: 18,
   },
 });

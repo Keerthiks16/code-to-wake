@@ -10,8 +10,12 @@ import { AddAlarmScreen } from '../screens/AddAlarmScreen';
 import { AlarmRingingScreen } from '../screens/AlarmRingingScreen';
 import { ChallengeScreen } from '../screens/ChallengeScreen';
 import { StatsScreen } from '../screens/StatsScreen';
+import { FocusShieldScreen } from '../screens/FocusShieldScreen';
+import { AppLockChallengeScreen } from '../screens/AppLockChallengeScreen';
+import { AppBlockerService } from '../services/appBlockerService';
 import { RootStackParamList } from '../types';
 import { Colors } from '../theme';
+import { AppState } from 'react-native';
 
 import notifee, { EventType } from '@notifee/react-native';
 
@@ -53,8 +57,60 @@ export function AppNavigator() {
     return () => unsubscribe();
   }, []);
 
+  // Check if app was opened because AccessibilityService intercepted a locked app
+  const checkInterceptedApp = async () => {
+    try {
+      const lockedPackage = await AppBlockerService.checkForInterceptedLaunch();
+      if (lockedPackage) {
+        const doNavigate = async (retries = 10) => {
+          if (navigationRef.isReady()) {
+            const apps = await AppBlockerService.loadBlockedApps();
+            const target = apps.find((a) => a.packageName === lockedPackage);
+            if (target) {
+              const currentRoute = navigationRef.getCurrentRoute()?.name;
+              const currentParams = navigationRef.getCurrentRoute()?.params as any;
+              if (currentRoute !== 'AppLockChallenge' || currentParams?.appId !== target.id) {
+                navigationRef.navigate('AppLockChallenge', { appId: target.id });
+              }
+            }
+          } else if (retries > 0) {
+            setTimeout(() => doNavigate(retries - 1), 100);
+          }
+        };
+        doNavigate();
+      }
+    } catch (err) {
+      console.warn('Error checking intercepted launch:', err);
+    }
+  };
+
+  // Ensure blocked apps limits and lock states are synchronized with native accessibility service
+  useEffect(() => {
+    async function syncApps() {
+      try {
+        const apps = await AppBlockerService.loadBlockedApps();
+        await AppBlockerService.syncUsageStats(apps);
+      } catch (err) {
+        console.warn('Failed to sync blocked apps on launch:', err);
+      }
+    }
+    syncApps();
+  }, []);
+
+  useEffect(() => {
+    checkInterceptedApp();
+
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        checkInterceptedApp();
+      }
+    });
+
+    return () => sub.remove();
+  }, []);
+
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} onReady={checkInterceptedApp}>
       <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{
@@ -93,6 +149,22 @@ export function AppNavigator() {
           component={StatsScreen}
           options={{
             animation: 'slide_from_right',
+          }}
+        />
+        <Stack.Screen
+          name="FocusShield"
+          component={FocusShieldScreen}
+          options={{
+            animation: 'slide_from_right',
+          }}
+        />
+        <Stack.Screen
+          name="AppLockChallenge"
+          component={AppLockChallengeScreen}
+          options={{
+            gestureEnabled: false,
+            animation: 'slide_from_bottom',
+            presentation: 'modal',
           }}
         />
       </Stack.Navigator>

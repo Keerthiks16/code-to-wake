@@ -134,6 +134,8 @@ export function AlarmRingingScreen({ route, navigation }: any) {
       alarmId: alarm.id,
       challengeType: alarm.challengeType,
       difficulty: alarm.difficulty,
+      dsaTopic: alarm.dsaTopic,
+      timeLimitMinutes: alarm.timeLimitMinutes,
     });
   };
 

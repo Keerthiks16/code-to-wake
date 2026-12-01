@@ -140,6 +140,8 @@ export function createDefaultAlarm(): Alarm {
     maxSnoozes: 3,
     vibrationEnabled: true,
     gradualVolume: true,
+    dsaTopic: 'two-pointers',
+    timeLimitMinutes: 20,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -165,7 +167,7 @@ export function getDayLabel(days: DayOfWeek[]): string {
  * Check if a challenge type requires internet (code execution).
  */
 export function requiresInternet(type: ChallengeType): boolean {
-  return ['code_puzzle', 'dsa', 'debugging'].includes(type);
+  return ['code_puzzle', 'debugging'].includes(type);
 }
 
 /**

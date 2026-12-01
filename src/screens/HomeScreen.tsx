@@ -121,6 +121,16 @@ export function HomeScreen({ navigation }: any) {
             </Text>
           </View>
 
+          {/* Focus Shield Button */}
+          <TouchableOpacity
+            style={styles.statsButton}
+            onPress={() => navigation.navigate('FocusShield')}
+            activeOpacity={0.8}
+            accessibilityLabel="Focus Shield"
+          >
+            <Text style={styles.statsIcon}>🛡️</Text>
+          </TouchableOpacity>
+
           {/* Stats Button */}
           <TouchableOpacity
             style={styles.statsButton}
@@ -216,6 +226,38 @@ export function HomeScreen({ navigation }: any) {
             </TouchableOpacity>
           </Animated.View>
         ) : null}
+
+        {/* Focus Shield Banner */}
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => navigation.navigate('FocusShield')}
+          style={styles.focusBanner}
+        >
+          <LinearGradient
+            colors={['#181834', '#101026']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.focusBannerGradient}
+          >
+            <View style={styles.focusBannerLeft}>
+              <View style={styles.focusBannerIconContainer}>
+                <Text style={styles.focusBannerIcon}>🛡️</Text>
+              </View>
+              <View style={styles.focusBannerTextContainer}>
+                <View style={styles.focusBannerTitleRow}>
+                  <Text style={styles.focusBannerTitle}>Focus Shield Active</Text>
+                  <View style={styles.focusBannerBadge}>
+                    <Text style={styles.focusBannerBadgeText}>LeetCode Toll</Text>
+                  </View>
+                </View>
+                <Text style={styles.focusBannerSubtitle} numberOfLines={1}>
+                  Instagram & addictive apps locked past 30m • Solve to unlock
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.focusBannerArrow}>→</Text>
+          </LinearGradient>
+        </TouchableOpacity>
 
         {/* Section Header */}
         <View style={styles.sectionHeader}>
@@ -604,5 +646,77 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.bold,
     color: '#FFFFFF',
     marginTop: -2,
+  },
+
+  // Focus Shield Banner
+  focusBanner: {
+    marginBottom: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 217, 255, 0.25)',
+  },
+  focusBannerGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.md,
+  },
+  focusBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  focusBannerIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(0, 217, 255, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.sm + 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 217, 255, 0.3)',
+  },
+  focusBannerIcon: {
+    fontSize: 18,
+  },
+  focusBannerTextContainer: {
+    flex: 1,
+  },
+  focusBannerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    marginBottom: 2,
+  },
+  focusBannerTitle: {
+    fontSize: FontSize.sm,
+    fontFamily: FontFamily.bold,
+    color: Colors.textPrimary,
+  },
+  focusBannerBadge: {
+    backgroundColor: `${Colors.primary}25`,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+  },
+  focusBannerBadgeText: {
+    fontSize: 9,
+    fontFamily: FontFamily.bold,
+    color: Colors.primaryLight,
+  },
+  focusBannerSubtitle: {
+    fontSize: FontSize.xs,
+    fontFamily: FontFamily.regular,
+    color: Colors.textSecondary,
+  },
+  focusBannerArrow: {
+    fontSize: FontSize.lg,
+    color: Colors.accent,
+    fontFamily: FontFamily.bold,
+    marginLeft: Spacing.sm,
   },
 });

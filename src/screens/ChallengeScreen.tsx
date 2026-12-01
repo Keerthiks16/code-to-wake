@@ -15,14 +15,17 @@ import { MCQChallenge } from '../components/challenges/MCQChallenge';
 import { OutputPredictionChallenge } from '../components/challenges/OutputPredictionChallenge';
 import { SystemDesignChallenge } from '../components/challenges/SystemDesignChallenge';
 import { DebuggingChallenge } from '../components/challenges/DebuggingChallenge';
+import { DSAChallenge } from '../components/challenges/DSAChallenge';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { getMotivationalQuote, requiresInternet } from '../utils/helpers';
+import { fetchLeetCodeQuestion } from '../services/leetcodeService';
 import {
   Question,
   MCQQuestion,
   OutputPredictionQuestion,
   SystemDesignQuestion,
   DebuggingQuestion,
+  DSAQuestion,
   ChallengeType,
   Difficulty,
   ChallengeAttempt,
@@ -37,8 +40,12 @@ import {
 } from '../theme';
 
 export function ChallengeScreen({ route, navigation }: any) {
-  const { challengeType, difficulty, alarmId } = route.params;
-  const { recordAttempt, dismissAlarm } = useAppStore();
+  const { challengeType, difficulty, alarmId, dsaTopic, timeLimitMinutes } = route.params;
+  const { state, recordAttempt, dismissAlarm } = useAppStore();
+  const alarm = state.alarms.find((a) => a.id === alarmId);
+
+  const targetTopic = dsaTopic || alarm?.dsaTopic || 'two-pointers';
+  const targetTimeLimit = timeLimitMinutes || alarm?.timeLimitMinutes || 20;
 
   const [question, setQuestion] = useState<Question | null>(null);
   const [isSolved, setIsSolved] = useState(false);
@@ -63,7 +70,24 @@ export function ChallengeScreen({ route, navigation }: any) {
     loadQuestion();
   }, []);
 
-  const loadQuestion = () => {
+  const loadQuestion = async () => {
+    if (challengeType === 'dsa') {
+      try {
+        const { question: dsaQ, isOffline } = await fetchLeetCodeQuestion(
+          targetTopic,
+          difficulty as Difficulty,
+          targetTimeLimit
+        );
+        setQuestion(dsaQ);
+        setUsedFallback(isOffline);
+      } catch (err) {
+        const fallback = getOfflineFallbackQuestion(difficulty as Difficulty);
+        setQuestion(fallback);
+        setUsedFallback(true);
+      }
+      return;
+    }
+
     let q = getRandomQuestion(challengeType as ChallengeType, difficulty as Difficulty);
 
     // If the challenge type needs internet and we're in offline mode (for now, treat everything as offline-first)
@@ -210,6 +234,14 @@ export function ChallengeScreen({ route, navigation }: any) {
       {question.type === 'debugging' && (
         <DebuggingChallenge
           question={question as DebuggingQuestion}
+          onSolved={handleSolved}
+          onFailed={handleFailed}
+        />
+      )}
+      {question.type === 'dsa' && (
+        <DSAChallenge
+          question={question as DSAQuestion}
+          timeLimitMinutes={targetTimeLimit}
           onSolved={handleSolved}
           onFailed={handleFailed}
         />
